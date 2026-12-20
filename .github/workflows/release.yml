@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to release (must already exist), e.g. v0.1.0"
+        description: "Tag for the release, e.g. v0.1.0 (created from this commit if it does not exist)"
         required: true
 
 permissions:
@@ -19,8 +19,6 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Build universal app
         run: ./build.sh --universal --no-open
@@ -58,5 +56,6 @@ jobs:
             gh release upload "${TAG}" "${{ steps.zip.outputs.zip }}" --clobber
           else
             gh release create "${TAG}" "${{ steps.zip.outputs.zip }}" \
+              --target "${GITHUB_SHA}" \
               --title "QuadPane ${{ steps.zip.outputs.version }}" --notes-file notes.md
           fi

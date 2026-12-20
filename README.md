@@ -55,7 +55,7 @@ This produces `build/QuadPane.app` and opens it. Drag it to Applications to inst
 
 Options: `--no-open` skips launching the app; `--universal` builds for both Apple silicon and Intel, which needs the full Xcode rather than just the command line tools.
 
-Release builds are made by GitHub Actions (`.github/workflows/release.yml`) whenever a `v*` tag is pushed.
+Release builds are made by GitHub Actions (`.github/workflows/release.yml`): push a `v*` tag, or run the Release workflow from the Actions tab and give it the tag.
 
 ## Permissions
 
