@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>QuadPane</string>
+    <key>CFBundleDisplayName</key>
+    <string>QuadPane</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.quadpane</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleExecutable</key>
+    <string>QuadPane</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>QuadPane needs access to your Desktop to show and organize its files.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>QuadPane needs access to your Documents folder to show and organize its files.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>QuadPane needs access to your Downloads folder to show and organize its files.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>QuadPane needs access to removable volumes to show and organize their files.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>QuadPane needs access to network volumes to show and organize their files.</string>
+</dict>
+</plist>
