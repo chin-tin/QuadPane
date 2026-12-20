@@ -37,6 +37,12 @@ Version 0.1.0 — early release.
 - English and Traditional Chinese interface, switchable in Settings (⌘,) without restarting.
 - Panes refresh automatically when a folder changes.
 
+## Download
+
+Get the latest build from the [Releases page](https://github.com/chin-tin/QuadPane/releases): download the zip, unzip it, and drag QuadPane to Applications. It runs on Apple silicon and Intel Macs with macOS 12 or later.
+
+The download is ad-hoc signed and not notarized, so macOS blocks it the first time. Open it once, dismiss the warning, then go to System Settings > Privacy & Security and click Open Anyway. You only need to do this once.
+
 ## Build
 
 Requires macOS 12 or later and the Xcode Command Line Tools (`xcode-select --install`).
@@ -45,9 +51,11 @@ Requires macOS 12 or later and the Xcode Command Line Tools (`xcode-select --ins
 ./build.sh
 ```
 
-This produces `build/QuadPane.app` and opens it. Drag it to Applications to install.
+This produces `build/QuadPane.app` and opens it. Drag it to Applications to install. A build you compile yourself opens without the warning above.
 
-The app is ad-hoc signed, not notarized. If you download a build rather than compiling it yourself, macOS will ask you to confirm in System Settings > Privacy & Security before the first launch.
+Options: `--no-open` skips launching the app; `--universal` builds for both Apple silicon and Intel, which needs the full Xcode rather than just the command line tools.
+
+Release builds are made by GitHub Actions (`.github/workflows/release.yml`) whenever a `v*` tag is pushed.
 
 ## Permissions
 

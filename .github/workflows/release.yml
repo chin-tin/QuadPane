@@ -1,0 +1,62 @@
+# Builds a universal QuadPane.app and attaches it to a GitHub release.
+# Runs when a tag like v0.1.0 is pushed, or by hand from the Actions tab.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (must already exist), e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Build universal app
+        run: ./build.sh --universal --no-open
+
+      - name: Check the build
+        run: |
+          lipo -archs build/QuadPane.app/Contents/MacOS/QuadPane
+          codesign --verify --verbose build/QuadPane.app
+
+      - name: Zip
+        id: zip
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
+          ZIP="QuadPane-${VERSION}.zip"
+          ditto -c -k --keepParent build/QuadPane.app "${ZIP}"
+          shasum -a 256 "${ZIP}"
+          echo "zip=${ZIP}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Universal build for Apple silicon and Intel Macs, macOS 12 or later.
+
+          **Install:** download the zip, unzip it, and drag QuadPane to Applications.
+
+          **First launch:** this build is ad-hoc signed and not notarized, so macOS blocks it the first time. Open it once, dismiss the warning, then go to System Settings > Privacy & Security and click Open Anyway. You only need to do this once.
+
+          If you would rather not run an unsigned download, build it yourself with `./build.sh`; see the README.
+          NOTES
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${{ steps.zip.outputs.zip }}" --clobber
+          else
+            gh release create "${TAG}" "${{ steps.zip.outputs.zip }}" \
+              --title "QuadPane ${{ steps.zip.outputs.version }}" --notes-file notes.md
+          fi

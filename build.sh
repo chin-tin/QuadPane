@@ -1,14 +1,27 @@
 #!/bin/bash
 # Builds QuadPane and packages it as build/QuadPane.app. Needs only the Xcode Command Line Tools.
+#   --no-open     do not launch the app afterwards
+#   --universal   build for both Apple silicon and Intel (needs full Xcode, not just the tools)
 set -euo pipefail
 cd "$(dirname "$0")"
+
+OPEN_AFTER=1
+ARCH_FLAGS=""
+for arg in "$@"; do
+  case "${arg}" in
+    --no-open) OPEN_AFTER=0 ;;
+    --universal) ARCH_FLAGS="--arch arm64 --arch x86_64" ;;
+    *) echo "Unknown option: ${arg}" >&2; exit 2 ;;
+  esac
+done
 
 APP_NAME="QuadPane"
 APP="build/${APP_NAME}.app"
 
 echo "==> Building (the first build takes longer)"
-swift build -c release
-BIN_DIR="$(swift build -c release --show-bin-path)"
+# ARCH_FLAGS is left unquoted on purpose: it is either empty or several separate arguments.
+swift build -c release ${ARCH_FLAGS}
+BIN_DIR="$(swift build -c release ${ARCH_FLAGS} --show-bin-path)"
 
 echo "==> Packaging ${APP}"
 mkdir -p build
@@ -33,6 +46,6 @@ else
 fi
 
 echo "==> Done: $(pwd)/${APP}"
-if [ "${1:-}" != "--no-open" ]; then
+if [ "${OPEN_AFTER}" = "1" ]; then
   open "${APP}"
 fi
