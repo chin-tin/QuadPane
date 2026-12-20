@@ -51,9 +51,36 @@ The app is ad-hoc signed, not notarized. If you download a build rather than com
 
 ## Permissions
 
-macOS asks separately before an app may read the Desktop, Documents, Downloads, removable disks and network volumes. To answer once instead, turn on Full Disk Access for QuadPane (Settings > Open Full Disk Access Settings…, or System Settings > Privacy & Security > Full Disk Access) and reopen the app.
+macOS asks separately before an app may read the Desktop, Documents, Downloads, removable disks and network volumes. There are two ways to deal with that.
 
-When you build from source, the app is ad-hoc signed, so macOS treats every rebuild as a new app and forgets these permissions. To keep them, create a self-signed code signing certificate named `QuadPane Dev` in Keychain Access (Certificate Assistant > Create a Certificate, Self-Signed Root, Code Signing). `build.sh` uses it automatically when it exists.
+### Option 1: answer the prompts as they appear
+
+Do nothing. The first time QuadPane opens one of those locations, macOS asks; click Allow. This is the default and needs no setup.
+
+If you build from source, expect the prompts to come back after each rebuild. The app is ad-hoc signed, so macOS treats every build as a new app and forgets what you allowed.
+
+### Option 2: set it up once
+
+This takes about five minutes and stops the prompts for good, including across rebuilds. Do the steps in this order: Full Disk Access is tied to the app's signature, so granting it before the signature is stable means granting it again.
+
+1. **Create a signing certificate.** Open Keychain Access (find it with Spotlight). In the menu bar choose Keychain Access > Certificate Assistant > Create a Certificate, and enter:
+   - Name: `QuadPane Dev` (exactly, `build.sh` looks for this name)
+   - Identity Type: Self-Signed Root
+   - Certificate Type: Code Signing
+
+   Click Create. The certificate lives only in your login keychain and is valid for one year by default.
+2. **Rebuild.** Run `./build.sh`. The first time, macOS asks whether `codesign` may use the new key: enter your login password and choose Always Allow. The output should end with `==> Signed with QuadPane Dev`. If that line is missing, the certificate was not found; check its name.
+3. **Grant Full Disk Access.** In QuadPane open Settings (⌘,) and click Open Full Disk Access Settings…, or go to System Settings > Privacy & Security > Full Disk Access. Click +, pick `build/QuadPane.app` (or the copy in Applications if you moved it there), and turn the switch on.
+4. **Quit and reopen QuadPane.** The permission takes effect on the next launch.
+
+From then on every rebuild is signed with the same certificate and keeps its permissions.
+
+Notes:
+
+- Full Disk Access lets QuadPane read everything your user account can, including Mail, Messages and Safari data. Grant it only to a build you compiled yourself or otherwise trust.
+- The certificate is self-signed, so it means nothing on anyone else's Mac. It keeps permissions stable for you; it does not make a build you share open without the usual Gatekeeper warning.
+- To undo: turn QuadPane off in the Full Disk Access list, or run `tccutil reset All io.github.quadpane` to clear everything macOS remembers about the app. Delete the certificate in Keychain Access to go back to ad-hoc signing.
+- When the certificate expires, create a new one with the same name, rebuild, and grant Full Disk Access again.
 
 ## Adding a language
 
